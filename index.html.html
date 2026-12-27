@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rugby" />
+  <title>Rugby</title>
+  <link id="dynamic-icon" rel="apple-touch-icon" href="" />
+  <link id="dynamic-manifest" rel="manifest" href="" />
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f2430;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --border: rgba(255,255,255,0.08);
+      --mint: #bfe8d5;
+      --peach: #f6d5be;
+      --sky: #c7def8;
+      --lavender: #dcd2f8;
+      --rose: #f7c7d4;
+      --ink: #12151b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+    }
+    .app { max-width: 720px; margin: 0 auto; padding: 16px 14px 24px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .badge {
+      font-size: 12px; padding: 6px 10px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .badge.online { color: #8be0b8; border-color: rgba(139,224,184,0.35); }
+    .badge.offline { color: #f6c38e; border-color: rgba(246,195,142,0.35); }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 10px; font-size: 17px; }
+    p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+    .search {
+      width: 100%; padding: 12px 14px; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 15px; margin-bottom: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .pastel-card {
+      border-radius: 18px; padding: 14px; color: var(--ink);
+      cursor: pointer; border: 0; text-align: left;
+    }
+    .pastel-card strong { display: block; font-size: 16px; margin-bottom: 4px; }
+    .pastel-card span { font-size: 13px; opacity: 0.78; }
+    .c-mint { background: var(--mint); }
+    .c-peach { background: var(--peach); }
+    .c-sky { background: var(--sky); }
+    .c-lavender { background: var(--lavender); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; margin-bottom: 12px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 8px 13px; border-radius: 999px; font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--mint); color: var(--ink); font-weight: 600; border-color: transparent; }
+    button.btn, label.btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 9px 12px; border-radius: 12px; font-size: 13px; cursor: pointer; display: inline-block;
+    }
+    button.btn.primary { background: var(--sky); color: var(--ink); font-weight: 600; border: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 500; }
+    td[contenteditable="true"] { background: rgba(255,255,255,0.03); border-radius: 6px; }
+    .pill {
+      display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 12px;
+      background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
+    }
+    .bar-wrap { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar { height: 100%; background: var(--mint); border-radius: 999px; }
+    .field-svg { width: 100%; max-height: 170px; border-radius: 12px; background: #163826; margin: 10px 0; }
+    .nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(18, 21, 28, 0.94); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 100;
+    }
+    .nav button {
+      background: none; border: 0; color: var(--muted); font-size: 11px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav button.active { color: var(--mint); font-weight: 600; }
+    .hidden { display: none; }
+    .muted-small { font-size: 12px; color: var(--muted); }
+    input.inline, select.inline {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 10px; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <h1 id="greetTitle">Ciao Coach</h1>
+        <p id="subtitleDate">Preparazione Atletica Rugby</p>
+      </div>
+      <span id="netBadge" class="badge">Offline-ready</span>
+    </div>
+
+    <input id="globalSearch" class="search" type="search" placeholder="Cerca atlete, schede palestra, test, esercizi..." />
+
+    <main id="view-home" class="view"></main>
+    <main id="view-gym" class="view hidden"></main>
+    <main id="view-field" class="view hidden"></main>
+    <main id="view-players" class="view hidden"></main>
+    <main id="view-tests" class="view hidden"></main>
+    <main id="view-more" class="view hidden"></main>
+  </div>
+
+  <nav class="nav" aria-label="Navigazione principale">
+    <button data-tab="home" class="active"><span>🏠</span><span>Home</span></button>
+    <button data-tab="gym"><span>🏋️</span><span>Palestra</span></button>
+    <button data-tab="field"><span>🏉</span><span>Campo</span></button>
+    <button data-tab="players"><span>👥</span><span>Atlete</span></button>
+    <button data-tab="tests"><span>📊</span><span>Test</span></button>
+    <button data-tab="more"><span>⋯</span><span>Altro</span></button>
+  </nav>
+
+  <script>
+    // Icona SVG integrata (palla da rugby su sfondo scuro)
+    const RUGBY_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+      <rect width="512" height="512" rx="112" fill="#0f1115"/>
+      <g transform="translate(256 256) rotate(-32)">
+        <ellipse cx="0" cy="0" rx="168" ry="102" fill="#bfe8d5" stroke="#f6d5be" stroke-width="14"/>
+        <path d="M-92 -82 Q-70 0 -92 82 M92 -82 Q70 0 92 82" fill="none" stroke="#171a21" stroke-width="12" stroke-linecap="round"/>
+        <line x1="-58" y1="0" x2="58" y2="0" stroke="#171a21" stroke-width="10" stroke-linecap="round"/>
+        <line x1="-38" y1="-22" x2="-38" y2="22" stroke="#171a21" stroke-width="9" stroke-linecap="round"/>
+        <line x1="-13" y1="-22" x2="-13" y2="22" stroke="#171a21" stroke-width="9" stroke-linecap="round"/>
+        <line x1="13" y1="-22" x2="13" y2="22" stroke="#171a21" stroke-width="9" stroke-linecap="round"/>
+        <line x1="38" y1="-22" x2="38" y2="22" stroke="#171a21" stroke-width="9" stroke-linecap="round"/>
+      </g>
+    </svg>`;
+    const ICON_DATA_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(RUGBY_ICON_SVG);
+    document.getElementById("dynamic-icon").href = ICON_DATA_URL;
+
+    // Manifest PWA generato dinamicamente inline
+    const manifestObj = {
+      name: "Rugby",
+      short_name: "Rugby",
+      start_url: location.href,
+      display: "standalone",
+      background_color: "#0f1115",
+      theme_color: "#0f1115",
+      orientation: "portrait",
+      icons: [{ src: ICON_DATA_URL, sizes: "512x512", type: "image/svg+xml" }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+    document.getElementById("dynamic-manifest").href = URL.createObjectURL(manifestBlob);
+
+    const STORAGE_KEY = "rugby_prep_state_v1";
+
+    const DEFAULT_STATE = {
+      coachName: "Coach",
+      categories: ["U14", "U16", "U18"],
+      activeCategory: "tutte",
+      monthlyGoal: "Consolidare forza base (3RM) e continuità presenze sopra l'88%.",
+      gymSessions: [
+        {
+          id: "g1", title: "Forza Inferiore A", category: "U18", date: "2026-12-27",
+          exercises: [
+            { name: "Back Squat", sets: "4", reps: "3", pct: "85%", rir: "2", rest: "3'", note: "Controllo eccentrico" },
+            { name: "Hip Thrust", sets: "4", reps: "6", pct: "80%", rir: "2", rest: "2'30\"", note: "Pausa 1s in alto" }
+          ]
+        },
+        {
+          id: "g2", title: "Spinta & Stabilità", category: "U16", date: "2026-12-26",
+          exercises: [
+            { name: "Bench Press", sets: "4", reps: "5", pct: "78%", rir: "2", rest: "2'30\"", note: "Fermo al petto" },
+            { name: "Military Press", sets: "3", reps: "6", pct: "75%", rir: "2", rest: "2'", note: "Core attivo" }
+          ]
+        }
+      ],
+      fieldSessions: [
+        {
+          id: "f1", day: "Martedì", category: "U18", focus: "Velocità & Contrasto",
+          phases: {
+            warm: "Mobilità anche, attivazione glutei, 2x20m progressivi",
+            tech: "Placcaggio basso in corsia + riaggancio rapido",
+            speed: "6x30m sprint da fermo (rec. 90s)"
+          },
+          note: "Focus su postura testa/spalle all'impatto."
+        }
+      ],
+      players: [
+        { id: "p1", name: "Giulia R.", category: "U18", role: "Centro", status: "presente", attendance: 94, injuryNote: "", specificWork: "Richiamo accelerazione" },
+        { id: "p2", name: "Sofia M.", category: "U18", role: "Avanti", status: "differenziato", attendance: 86, injuryNote: "Fastidio bicipite femorale sx", specificWork: "Nordic curl + isometria" },
+        { id: "p3", name: "Chiara B.", category: "U16", role: "Mediana", status: "assente infortunio", attendance: 79, injuryNote: "Distorsione caviglia dx (rientro 10gg)", specificWork: "Propriocezione seduta" },
+        { id: "p4", name: "Elena V.", category: "U14", role: "Estremo", status: "presente", attendance: 92, injuryNote: "", specificWork: "Agilità con cambio direzione" }
+      ],
+      tests: {
+        gym: [
+          { player: "Giulia R.", squat3rm: 85, bench3rm: 48, hipThrust3rm: 120, press3rm: 36 },
+          { player: "Sofia M.", squat3rm: 92, bench3rm: 52, hipThrust3rm: 135, press3rm: 40 },
+          { player: "Elena V.", squat3rm: 64, bench3rm: 34, hipThrust3rm: 90, press3rm: 26 }
+        ],
+        field: [
+          { player: "Giulia R.", sprint30m: "4.42s", rsa: "6.18s", bronco: "4'38\"" },
+          { player: "Sofia M.", sprint30m: "4.65s", rsa: "6.45s", bronco: "4'52\"" },
+          { player: "Elena V.", sprint30m: "4.78s", rsa: "6.60s", bronco: "5'05\"" }
+        ]
+      },
+      checklist: [
+        { text: "Coni, casacche e cronometro GPS carichi", done: true },
+        { text: "Controllo note infortuni prima del briefing", done: false },
+        { text: "Export backup settimanale JSON", done: false }
+      ]
+    };
+
+    let state = loadState();
+    let currentTab = "home";
+    let selectedPlayerId = state.players[0]?.id || null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function updateNetworkBadge() {
+      const badge = document.getElementById("netBadge");
+      const online = navigator.onLine;
+      badge.textContent = online ? "Online · Sync OK" : "Offline · Locale";
+      badge.className = "badge " + (online ? "online" : "offline");
+    }
+    window.addEventListener("online", updateNetworkBadge);
+    window.addEventListener("offline", updateNetworkBadge);
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".view").forEach(el => el.classList.add("hidden"));
+      document.getElementById("view-" + tab).classList.remove("hidden");
+      document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      render();
+    }
+    document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function render() {
+      document.getElementById("greetTitle").textContent = `Ciao ${state.coachName}`;
+      document.getElementById("subtitleDate").textContent = new Date().toLocaleDateString("it-IT", { weekday:"long", day:"numeric", month:"long" });
+      updateNetworkBadge();
+
+      const q = document.getElementById("globalSearch").value.trim().toLowerCase();
+      renderHome(q);
+      renderGym(q);
+      renderField(q);
+      renderPlayers(q);
+      renderTests();
+      renderMore();
+    }
+
+    function renderHome(q) {
+      const injured = state.players.filter(p => p.status.includes("infortunio") || p.status === "differenziato");
+      const presentCount = state.players.filter(p => p.status === "presente").length;
+      const matches = q ? state.players.filter(p => p.name.toLowerCase().includes(q) || p.role.toLowerCase().includes(q)) : [];
+
+      document.getElementById("view-home").innerHTML = `
+        <div class="grid-2">
+          <button class="pastel-card c-mint" onclick="setTab('gym')"><strong>Palestra</strong><span>${state.gymSessions.length} schede attive</span></button>
+          <button class="pastel-card c-sky" onclick="setTab('field')"><strong>Sedute campo</strong><span>${state.fieldSessions.length} programmi</span></button>
+          <button class="pastel-card c-peach" onclick="setTab('players')"><strong>Presenze oggi</strong><span>${presentCount}/${state.players.length} presenti</span></button>
+          <button class="pastel-card c-lavender" onclick="setTab('tests')"><strong>Test</strong><span>Palestra & campo</span></button>
+        </div>
+        <div class="card">
+          <h2>Obiettivo del mese</h2>
+          <p contenteditable="true" onblur="state.monthlyGoal = this.textContent.trim(); saveState();">${esc(state.monthlyGoal)}</p>
+        </div>
+        <div class="card" style="background: rgba(247,199,212,0.12); border-color: rgba(247,199,212,0.35);">
+          <h2>Infortunate / Differenziate ora (${injured.length})</h2>
+          ${injured.length ? injured.map(p => `<div class="row" style="justify-content:space-between; margin-top:8px;">
+            <div><strong>${esc(p.name)}</strong> <span class="muted-small">(${esc(p.category)} · ${esc(p.status)})</span><div class="muted-small">${esc(p.injuryNote || "In monitoraggio")}</div></div>
+            <button class="btn" onclick="openPlayer('${p.id}')">Scheda</button>
+          </div>`).join("") : "<p>Nessuna atleta in differenziato o infortunio.</p>"}
+        </div>
+        ${q ? `<div class="card"><h2>Risultati ricerca "${esc(q)}"</h2>${matches.length ? matches.map(p => `<div class="pill" style="margin:4px 4px 0 0;" onclick="openPlayer('${p.id}')">${esc(p.name)} · ${esc(p.category)}</div>`).join("") : "<p>Nessun risultato.</p>"}</div>` : ""}
+      `;
+    }
+
+    function renderGym(q) {
+      const cats = ["tutte", ...state.categories];
+      const list = state.gymSessions.filter(s =>
+        (state.activeCategory === "tutte" || s.category === state.activeCategory) &&
+        (!q || s.title.toLowerCase().includes(q) || s.exercises.some(e => e.name.toLowerCase().includes(q)))
+      );
+
+      document.getElementById("view-gym").innerHTML = `
+        <div class="chips">${cats.map(c => `<button class="chip ${state.activeCategory===c?'active':''}" onclick="state.activeCategory='${c}'; render();">${c}</button>`).join("")}</div>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn primary" onclick="addGymSession()">+ Nuova scheda</button>
+        </div>
+        ${list.map((s, si) => `
+          <div class="card">
+            <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+              <div><strong>${esc(s.title)}</strong> <span class="pill">${esc(s.category)}</span> <span class="muted-small">${esc(s.date)}</span></div>
+              <div class="row">
+                <button class="btn" onclick="duplicateGym(${si})">Duplica</button>
+                <button class="btn" onclick="shareGym(${si})">Esporta</button>
+              </div>
+            </div>
+            <table>
+              <thead><tr><th>Esercizio</th><th>Set</th><th>Rep</th><th>%</th><th>RIR</th><th>Rest</th><th>Note</th></tr></thead>
+              <tbody>
+                ${s.exercises.map((e, ei) => `<tr>
+                  ${["name","sets","reps","pct","rir","rest","note"].map(k => `<td contenteditable="true" onblur="state.gymSessions[${si}].exercises[${ei}]['${k}']=this.textContent.trim(); saveState();">${esc(e[k])}</td>`).join("")}
+                </tr>`).join("")}
+              </tbody>
+            </table>
+            <div class="row" style="margin-top:8px;">
+              <button class="btn" onclick="addExercise(${si})">+ Esercizio</button>
+            </div>
+          </div>
+        `).join("") || '<div class="card"><p>Nessuna scheda per questo filtro.</p></div>'}
+      `;
+    }
+
+    function addGymSession() {
+      const cat = state.activeCategory === "tutte" ? state.categories[0] : state.activeCategory;
+      state.gymSessions.unshift({
+        id: "g" + Date.now(), title: "Nuova seduta forza", category: cat,
+        date: new Date().toISOString().slice(0,10),
+        exercises: [{ name: "Goblet Squat", sets: "3", reps: "8", pct: "70%", rir: "2", rest: "2'", note: "" }]
+      });
+      saveState();
+    }
+    function duplicateGym(i) {
+      const copy = structuredClone(state.gymSessions[i]);
+      copy.id = "g" + Date.now();
+      copy.title += " (copia)";
+      state.gymSessions.unshift(copy);
+      saveState();
+    }
+    function addExercise(si) {
+      state.gymSessions[si].exercises.push({ name: "Esercizio", sets: "3", reps: "10", pct: "—", rir: "2", rest: "90\"", note: "" });
+      saveState();
+    }
+    function shareGym(si) {
+      const s = state.gymSessions[si];
+      const txt = `${s.title} (${s.category} - ${s.date})\n` + s.exercises.map(e => `- ${e.name}: ${e.sets}x${e.reps} @${e.pct} RIR ${e.rir} (${e.note})`).join("\n");
+      if (navigator.share) navigator.share({ title: s.title, text: txt }).catch(() => {});
+      else navigator.clipboard?.writeText(txt);
+      alert("Scheda pronta/copiata per la condivisione.");
+    }
+
+    function renderField(q) {
+      const list = state.fieldSessions.filter(f => !q || f.focus.toLowerCase().includes(q) || f.day.toLowerCase().includes(q));
+      document.getElementById("view-field").innerHTML = `
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn primary" onclick="addFieldSession()">+ Nuova seduta campo</button>
+        </div>
+        ${list.map((f, i) => `
+          <div class="card">
+            <div class="row" style="justify-content:space-between;">
+              <strong>${esc(f.day)} · ${esc(f.focus)}</strong>
+              <span class="pill">${esc(f.category)}</span>
+            </div>
+            <svg class="field-svg" viewBox="0 0 360 120" aria-label="Schema campo rugby">
+              <rect x="6" y="6" width="348" height="108" rx="6" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+              <line x1="180" y1="6" x2="180" y2="114" stroke="rgba(255,255,255,0.4)" stroke-dasharray="5 5"/>
+              <line x1="85" y1="6" x2="85" y2="114" stroke="rgba(255,255,255,0.35)"/>
+              <line x1="275" y1="6" x2="275" y2="114" stroke="rgba(255,255,255,0.35)"/>
+              <circle cx="110" cy="60" r="7" fill="#f6d5be"/>
+              <circle cx="145" cy="42" r="7" fill="#bfe8d5"/>
+              <circle cx="145" cy="78" r="7" fill="#bfe8d5"/>
+              <path d="M117 60 L138 46" stroke="#fff" stroke-width="2"/>
+            </svg>
+            <p><strong>Riscaldamento:</strong> <span contenteditable="true" onblur="state.fieldSessions[${i}].phases.warm=this.textContent.trim(); saveState();">${esc(f.phases.warm)}</span></p>
+            <p style="margin-top:6px;"><strong>Tecnica:</strong> <span contenteditable="true" onblur="state.fieldSessions[${i}].phases.tech=this.textContent.trim(); saveState();">${esc(f.phases.tech)}</span></p>
+            <p style="margin-top:6px;"><strong>Velocità:</strong> <span contenteditable="true" onblur="state.fieldSessions[${i}].phases.speed=this.textContent.trim(); saveState();">${esc(f.phases.speed)}</span></p>
+          </div>
+        `).join("")}
+      `;
+    }
+    function addFieldSession() {
+      state.fieldSessions.unshift({
+        id: "f" + Date.now(), day: "Giovedì", category: "U18", focus: "Fase d'attacco & gioco al piede",
+        phases: { warm: "Attivazione dinamica", tech: "Sostegno e offload", speed: "4x40m navetta" }, note: ""
+      });
+      saveState();
+    }
+
+    function openPlayer(id) { selectedPlayerId = id; setTab("players"); }
+    function renderPlayers(q) {
+      const statuses = ["presente", "differenziato", "assente infortunio", "assente"];
+      const list = state.players.filter(p => !q || p.name.toLowerCase().includes(q) || p.role.toLowerCase().includes(q));
+      const p = state.players.find(x => x.id === selectedPlayerId) || list[0];
+
+      document.getElementById("view-players").innerHTML = `
+        <div class="card">
+          <h2>Presenze rapide & rosa</h2>
+          ${list.map(pl => `
+            <div class="row" style="justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border);">
+              <div onclick="selectedPlayerId='${pl.id}'; render();" style="cursor:pointer;">
+                <strong>${esc(pl.name)}</strong> <span class="muted-small">${esc(pl.category)} · ${esc(pl.role)} · ${pl.attendance}%</span>
+              </div>
+              <select class="inline" onchange="setStatus('${pl.id}', this.value)">
+                ${statuses.map(st => `<option value="${st}" ${pl.status===st?'selected':''}>${st}</option>`).join("")}
+              </select>
+            </div>
+          `).join("")}
+        </div>
+        ${p ? `<div class="card">
+          <h2>Scheda: ${esc(p.name)}</h2>
+          <p><strong>Ruolo:</strong> ${esc(p.role)} · <strong>Categoria:</strong> ${esc(p.category)} · <strong>Presenze:</strong> ${p.attendance}%</p>
+          <p style="margin-top:8px;"><strong>Note infortuni (riservate):</strong> <span contenteditable="true" onblur="updatePlayer('${p.id}','injuryNote',this.textContent.trim())">${esc(p.injuryNote || "Nessuna")}</span></p>
+          <p style="margin-top:8px;"><strong>Lavori specifici:</strong> <span contenteditable="true" onblur="updatePlayer('${p.id}','specificWork',this.textContent.trim())">${esc(p.specificWork || "—")}</span></p>
+        </div>` : ""}
+      `;
+    }
+    function setStatus(id, status) {
+      const pl = state.players.find(x => x.id === id);
+      if (pl) { pl.status = status; saveState(); }
+    }
+    function updatePlayer(id, field, val) {
+      const pl = state.players.find(x => x.id === id);
+      if (pl) { pl[field] = val; saveState(); }
+    }
+
+    function renderTests() {
+      const maxSquat = Math.max(...state.tests.gym.map(x => x.squat3rm), 1);
+      document.getElementById("view-tests").innerHTML = `
+        <div class="card">
+          <h2>Test palestra (3RM Squat comparativa)</h2>
+          ${state.tests.gym.map((t, i) => `
+            <div style="margin-bottom:10px;">
+              <div class="row" style="justify-content:space-between;">
+                <strong>${esc(t.player)}</strong>
+                <span contenteditable="true" onblur="state.tests.gym[${i}].squat3rm = Number(this.textContent)||0; saveState();">${t.squat3rm} kg</span>
+              </div>
+              <div class="bar-wrap"><div class="bar" style="width:${Math.round((t.squat3rm/maxSquat)*100)}%"></div></div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="card">
+          <h2>Test campo</h2>
+          <table>
+            <thead><tr><th>Atleta</th><th>30m</th><th>RSA</th><th>Bronco</th></tr></thead>
+            <tbody>
+              ${state.tests.field.map((t, i) => `<tr>
+                <td>${esc(t.player)}</td>
+                ${["sprint30m","rsa","bronco"].map(k => `<td contenteditable="true" onblur="state.tests.field[${i}]['${k}']=this.textContent.trim(); saveState();">${esc(t[k])}</td>`).join("")}
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderMore() {
+      document.getElementById("view-more").innerHTML = `
+        <div class="card">
+          <h2>Checklist staff</h2>
+          ${state.checklist.map((c, i) => `<label class="row" style="margin:6px 0;"><input type="checkbox" ${c.done?'checked':''} onchange="state.checklist[${i}].done=this.checked; saveState();" /> <span>${esc(c.text)}</span></label>`).join("")}
+        </div>
+        <div class="card">
+          <h2>Backup & Dati (Offline-first)</h2>
+          <div class="row">
+            <button class="btn primary" onclick="exportBackup()">Esporta JSON</button>
+            <label class="btn">Importa JSON <input type="file" accept=".json" hidden onchange="importBackup(event)" /></label>
+            <button class="btn" onclick="resetDemo()">Ripristina demo</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Installazione su telefono</h2>
+          <p><strong>iPhone (Safari):</strong> Condividi → <em>Aggiungi a schermata Home</em>.</p>
+          <p style="margin-top:6px;"><strong>Android (Chrome):</strong> Menu ⋮ → <em>Installa app</em> o <em>Aggiungi a schermata Home</em>.</p>
+        </div>
+      `;
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "rugby-prep-backup.json"; a.click();
+      URL.revokeObjectURL(url);
+    }
+    function importBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { state = { ...DEFAULT_STATE, ...JSON.parse(reader.result) }; saveState(); alert("Backup importato."); }
+        catch { alert("File JSON non valido."); }
+      };
+      reader.readAsText(file);
+    }
+    function resetDemo() {
+      if (confirm("Ripristinare i dati di esempio?")) { state = structuredClone(DEFAULT_STATE); saveState(); }
+    }
+
+    document.getElementById("globalSearch").addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
